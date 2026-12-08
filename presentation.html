@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Where Should Your Data Live? — PyData 2026</title>
+<link rel="stylesheet" href="https://unpkg.com/reveal.js@5/dist/reveal.css">
+<link rel="stylesheet" href="https://unpkg.com/reveal.js@5/dist/theme/black.css">
+<link rel="stylesheet" href="https://unpkg.com/reveal.js@5/plugin/highlight/monokai.css">
+<style>
+  :root {
+    --accent: #257de0;
+    --aqua: #00b894;
+    --orange: #f47230;
+    --yellow: #f2a600;
+    --magenta: #ee7fac;
+    --red: #ec4647;
+    --bg: #191919;
+    --text: #efefef;
+    --muted: #9c9c9c;
+  }
+  .reveal {
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+  }
+  .reveal .slides { text-align: left; }
+  .reveal .slides section {
+    padding: 24px 50px;
+    box-sizing: border-box;
+    height: 100%;
+    overflow-y: auto;
+  }
+  .reveal .slides section::-webkit-scrollbar { display: none; }
+  .reveal h1, .reveal h2, .reveal h3 {
+    text-transform: none;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-align: left;
+  }
+  .reveal h1 { font-size: 2.4em; color: var(--text); margin-bottom: 0.3em; }
+  .reveal h2 { font-size: 1.7em; color: var(--text); margin-bottom: 0.3em; }
+  .reveal h3 { font-size: 1.2em; color: var(--muted); margin-bottom: 0.2em; }
+  .reveal p, .reveal li { font-size: 0.85em; color: var(--muted); line-height: 1.6; }
+  .reveal .accent { color: var(--accent); }
+  .reveal .aqua { color: var(--aqua); }
+  .reveal .orange { color: var(--orange); }
+  .reveal .yellow { color: var(--yellow); }
+  .reveal .red { color: var(--red); }
+  .reveal .white { color: var(--text); }
+  .reveal .big-number {
+    font-size: 3em;
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 0.2em 0;
+  }
+  .reveal .subtitle {
+    font-size: 1.1em;
+    color: var(--muted);
+    margin-top: 0.5em;
+  }
+  .reveal .chart-img {
+    max-width: 95%;
+    width: 100%;
+    height: auto;
+    max-height: 50vh;
+    object-fit: contain;
+    border-radius: 8px;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.5);
+    margin: 0.5em auto;
+    display: block;
+    background: #fff;
+  }
+  .reveal .chart-img.tall {
+    max-height: 62vh;
+  }
+  .reveal pre {
+    width: 100%;
+    font-size: 0.52em;
+    box-shadow: none;
+    margin: 0.4em 0;
+  }
+  .reveal pre code {
+    padding: 0.9em;
+    border-radius: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .reveal .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    align-items: start;
+  }
+  .reveal .two-col-wide {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr;
+    gap: 30px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .reveal .two-col,
+    .reveal .two-col-wide {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+  }
+  .reveal .result-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.72em;
+    margin: 0.5em 0;
+  }
+  .reveal .result-table th {
+    text-align: left;
+    color: var(--muted);
+    border-bottom: 2px solid #333;
+    padding: 0.35em 0.7em;
+    font-weight: 600;
+  }
+  .reveal .result-table td {
+    padding: 0.35em 0.7em;
+    border-bottom: 1px solid #2a2a2a;
+    color: var(--text);
+  }
+  .reveal .result-table .winner { color: var(--aqua); font-weight: 700; }
+  .reveal .result-table .slow { color: var(--muted); }
+  .reveal .tag {
+    display: inline-block;
+    padding: 0.15em 0.6em;
+    border-radius: 4px;
+    font-size: 0.7em;
+    font-weight: 600;
+    margin: 0 0.2em;
+  }
+  .reveal .tag-blue { background: var(--accent); color: white; }
+  .reveal .tag-aqua { background: var(--aqua); color: white; }
+  .reveal .tag-orange { background: var(--orange); color: white; }
+  .reveal .tag-yellow { background: var(--yellow); color: #111; }
+  .reveal .tag-magenta { background: var(--magenta); color: white; }
+  .reveal .tag-purple { background: #6a4ce2; color: white; }
+  .reveal blockquote {
+    background: none;
+    border-left: 4px solid var(--accent);
+    padding: 0.5em 1em;
+    font-style: italic;
+    color: var(--text);
+    font-size: 1.1em;
+    width: 90%;
+  }
+  .reveal .footer-note {
+    position: absolute;
+    bottom: 20px;
+    right: 60px;
+    font-size: 0.5em;
+    color: #555;
+  }
+  .reveal .title-slide h1 {
+    font-size: 2.6em;
+    margin-bottom: 0;
+    line-height: 1.15;
+  }
+  .reveal section.center-slide {
+    text-align: center;
+  }
+  .reveal section.center-slide h2 {
+    text-align: center;
+  }
+  .reveal .framework-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 0.6em;
+  }
+  @media (max-width: 900px) {
+    .reveal .framework-grid {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+  }
+  .reveal .framework-card {
+    background: #222;
+    border-radius: 10px;
+    padding: 0.8em 1em;
+    border-left: 4px solid var(--accent);
+  }
+  .reveal .framework-card h4 {
+    margin: 0 0 0.2em 0;
+    font-size: 0.8em;
+    color: var(--text);
+    text-transform: none;
+  }
+  .reveal .framework-card p {
+    margin: 0;
+    font-size: 0.6em;
+    line-height: 1.4;
+  }
+  .reveal .framework-card.card-blue { border-left-color: var(--accent); }
+  .reveal .framework-card.card-aqua { border-left-color: var(--aqua); }
+  .reveal .framework-card.card-orange { border-left-color: var(--orange); }
+  .reveal .framework-card.card-purple { border-left-color: #6a4ce2; }
+  .reveal .takeaway-list {
+    list-style: none;
+    padding: 0;
+  }
+  .reveal .takeaway-list li {
+    font-size: 0.78em;
+    color: var(--text);
+    padding: 0.35em 0;
+    border-bottom: 1px solid #2a2a2a;
+  }
+  .reveal .takeaway-list li::before {
+    content: "→ ";
+    color: var(--aqua);
+    font-weight: 700;
+  }
+  .reveal .takeaway-list li span {
+    font-size: 0.78em;
+  }
+
+  @media print {
+    :root {
+      --bg: #ffffff;
+      --text: #191919;
+      --muted: #555555;
+    }
+    body, .reveal, .reveal .slides, .reveal .slides section {
+      background: #ffffff !important;
+      color: #191919 !important;
+    }
+    .reveal h1, .reveal h2, .reveal h3 {
+      color: #191919 !important;
+    }
+    .reveal p, .reveal li, .reveal td, .reveal th {
+      color: #333333 !important;
+    }
+    .reveal .subtitle { color: #555555 !important; }
+    .reveal .white { color: #191919 !important; }
+    .reveal .big-number { color: inherit !important; }
+    .reveal .result-table td { color: #191919 !important; border-bottom-color: #ddd !important; }
+    .reveal .result-table th { color: #555555 !important; border-bottom-color: #999 !important; }
+    .reveal .result-table .winner { color: #00836a !important; }
+    .reveal .result-table .slow { color: #888888 !important; }
+    .reveal blockquote { color: #191919 !important; border-left-color: var(--accent) !important; }
+    .reveal .framework-card { background: #f4f4f4 !important; }
+    .reveal .framework-card h4 { color: #191919 !important; }
+    .reveal .framework-card p { color: #333333 !important; }
+    .reveal .takeaway-list li { color: #191919 !important; border-bottom-color: #ddd !important; }
+    .reveal pre code { background: #f0f0f0 !important; color: #191919 !important; }
+    .reveal .footer-note { color: #999 !important; }
+    .reveal section.center-slide h2 { color: #191919 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="reveal">
+<div class="slides">
+
+<!-- ============================================================ -->
+<!-- SLIDE 1: Title -->
+<!-- ============================================================ -->
+<section class="title-slide">
+  <h1>Where Should Your<br><span class="accent">Data</span> Live?</h1>
+  <p class="subtitle">
+    PostgreSQL vs SQLite vs Parquet vs DuckDB<br>
+    — a practical benchmark
+  </p>
+  <p style="margin-top: 2em; font-size: 0.7em; color: #666;">
+    PyData 2026
+  </p>
+  <aside class="notes">
+    Welcome. This talk is about a question every growing application eventually faces.
+    Not "which database is best" — but "where should data live based on how it's actually used?"
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 2: The opening -->
+<!-- ============================================================ -->
+<section>
+  <blockquote>
+    Most data systems don't start with a data architecture.<br>
+    They start with <span class="accent">a database</span>.
+  </blockquote>
+  <aside class="notes">
+    A product collects events, transactions, logs. Everything goes into PostgreSQL
+    because that's already part of the application. This is fine — until it isn't.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 3: The progression -->
+<!-- ============================================================ -->
+<section>
+  <h2>Then the data grows</h2>
+  <p style="font-size: 0.95em; color: var(--text);">The same database ends up handling:</p>
+  <ul>
+    <li class="fragment">Application queries <span class="muted">(point lookups, transactions)</span></li>
+    <li class="fragment">Analytics <span class="muted">(aggregations, GROUP BY, window functions)</span></li>
+    <li class="fragment">Batch processing <span class="muted">(ETL, exports, reports)</span></li>
+    <li class="fragment">Historical storage <span class="muted">(years of data, growing daily)</span></li>
+  </ul>
+  <p class="fragment" style="margin-top: 1.5em; color: var(--orange); font-size: 0.95em;">
+    When performance degrades, the usual reaction is to <strong>scale the database</strong>.<br>
+    But scaling may not be the actual problem.
+  </p>
+  <aside class="notes">
+    The problem isn't that the database is too slow. The problem is that you're asking
+    one engine to do fundamentally different kinds of work.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 4: The question -->
+<!-- ============================================================ -->
+<section class="center-slide">
+  <h2 style="font-size: 2.2em; color: var(--text);">
+    Should your application's database<br>
+    also be your <span class="accent">data lake</span>?
+  </h2>
+  <aside class="notes">
+    That's the question we're going to answer today — with data, not opinions.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 5: The experiment -->
+<!-- ============================================================ -->
+<section>
+  <h2>The experiment</h2>
+  <div class="two-col">
+    <div>
+      <h3 style="margin-top:0;">Synthetic e-commerce dataset</h3>
+      <table class="result-table">
+        <tr><td>customers</td><td style="text-align:right">50,000</td></tr>
+        <tr><td>orders</td><td style="text-align:right">1,000,000</td></tr>
+        <tr><td>order_items</td><td style="text-align:right">2,750,857</td></tr>
+        <tr><td>events</td><td style="text-align:right">2,000,000</td></tr>
+        <tr style="border-top:2px solid #444"><td><strong>Total</strong></td><td style="text-align:right"><strong style="color:var(--text)">5.8M rows</strong></td></tr>
+      </table>
+    </div>
+    <div>
+      <h3 style="margin-top:0;">Engines</h3>
+      <p>
+        <span class="tag tag-magenta">PostgreSQL 16</span><br><br>
+        <span class="tag tag-blue">SQLite</span><br><br>
+        <span class="tag tag-purple">Parquet + Pandas</span><br><br>
+        <span class="tag tag-aqua">DuckDB</span>
+        <span class="tag tag-yellow">DuckDB on Parquet</span>
+      </p>
+    </div>
+  </div>
+  <aside class="notes">
+    Realistic dataset — orders, items, events, customers. 5.8 million rows total.
+    Same workloads, same data, four engines. Everything runs on a laptop.
+    All code is reproducible — you can run it yourself.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE: What we're measuring -->
+<!-- ============================================================ -->
+<section>
+  <h2>What we're measuring</h2>
+  <table class="result-table" style="font-size:0.72em;">
+    <tr><th>Benchmark</th><th>What it does</th><th>Real-world example</th></tr>
+    <tr>
+      <td><strong class="white">Point Lookup</strong></td>
+      <td>Fetch a single row by its ID</td>
+      <td>Loading a user's order page</td>
+    </tr>
+    <tr>
+      <td><strong class="white">Date Range Agg</strong></td>
+      <td>Filter to a date window, count + sum</td>
+      <td>"How much revenue did we make in June?"</td>
+    </tr>
+    <tr>
+      <td><strong class="white">Monthly Revenue</strong></td>
+      <td>GROUP BY month, SUM revenue</td>
+      <td>Building a monthly dashboard chart</td>
+    </tr>
+    <tr>
+      <td><strong class="white">Top Categories</strong></td>
+      <td>GROUP BY category, rank by revenue</td>
+      <td>"Which product categories sell the most?"</td>
+    </tr>
+    <tr>
+      <td><strong class="white">City Revenue Join</strong></td>
+      <td>JOIN customers ↔ orders, aggregate by city</td>
+      <td>Regional sales report</td>
+    </tr>
+    <tr>
+      <td><strong class="white">Window Cumulative</strong></td>
+      <td>Running total per customer (window function)</td>
+      <td>Customer lifetime value over time</td>
+    </tr>
+    <tr>
+      <td><strong class="white">Wide Aggregation</strong></td>
+      <td>GROUP BY year × month × status, with AVG</td>
+      <td>Multi-dimensional business report</td>
+    </tr>
+    <tr>
+      <td><strong class="white">Event Sessions</strong></td>
+      <td>COUNT DISTINCT sessions per event type</td>
+      <td>Web analytics funnel</td>
+    </tr>
+  </table>
+  <p style="margin-top:0.6em; font-size:0.8em;">
+    First one is <span class="accent">transactional</span> (OLTP). The rest are <span class="aqua">analytical</span> (OLAP).
+  </p>
+  <aside class="notes">
+    Before we look at the numbers, let's understand what we're measuring.
+    Point lookup is a classic transactional query — fetch one row by ID.
+    Everything else is analytical — aggregations, joins, window functions.
+    This is the OLTP vs OLAP divide, and it's the key to the whole talk.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE: Storage -->
+<!-- ============================================================ -->
+<section>
+  <h2>How much space does the same data take?</h2>
+  <img class="chart-img" src="results/storage_size.png" alt="Storage size comparison">
+  <p class="fragment" style="text-align:center; color: var(--text);">
+    Parquet is <span class="aqua">7× smaller</span> than PostgreSQL.
+    Columnar compression works.
+  </p>
+  <aside class="notes">
+    Same data. Parquet 97 MB, DuckDB 138 MB, SQLite 514 MB, PostgreSQL 697 MB.
+    Columnar formats compress much better because similar values are stored together.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 7: Ingestion -->
+<!-- ============================================================ -->
+<section>
+  <h2>How fast can we load it?</h2>
+  <img class="chart-img" src="results/ingestion_time.png" alt="Ingestion time comparison">
+  <p class="fragment" style="text-align:center; color: var(--text);">
+    DuckDB: <span class="aqua">2 seconds</span>.
+    PostgreSQL: 84 seconds.
+    <span class="orange">42× difference.</span>
+  </p>
+  <aside class="notes">
+    DuckDB can read Parquet natively and load it in 2 seconds.
+    PostgreSQL needs COPY, type casting, constraint checks — 84 seconds.
+    Parquet has zero ingestion time — it's already on disk.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 8: Point lookups -->
+<!-- ============================================================ -->
+<section>
+  <h2>Point lookups: <span class="accent">row stores win</span></h2>
+  <div class="two-col-wide">
+    <div>
+      <pre><code class="language-sql">SELECT * FROM orders
+WHERE order_id = 42;</code></pre>
+      <table class="result-table">
+        <tr><th>Engine</th><th style="text-align:right">100 lookups</th></tr>
+        <tr><td><span class="tag tag-blue">SQLite</span></td><td class="winner" style="text-align:right">1.6 ms</td></tr>
+        <tr><td><span class="tag tag-magenta">PostgreSQL</span></td><td style="text-align:right">18.4 ms</td></tr>
+        <tr><td><span class="tag tag-aqua">DuckDB</span></td><td class="slow" style="text-align:right">72.1 ms</td></tr>
+        <tr><td><span class="tag tag-purple">Pandas</span></td><td class="slow" style="text-align:right">196.6 ms</td></tr>
+      </table>
+    </div>
+    <div style="text-align:center;">
+      <p class="big-number accent">1.6<span style="font-size:0.4em"> ms</span></p>
+      <p style="color: var(--text);">SQLite: a B-tree lookup.<br>This is what row stores are built for.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    Point lookups — fetching a single row by primary key. This is OLTP's bread and butter.
+    SQLite: 1.6 ms for 100 lookups. Because B-tree indexes navigate directly to the row.
+    DuckDB scans column blocks — wrong tool for this job.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 9: Analytics -->
+<!-- ============================================================ -->
+<section>
+  <h2>Analytical queries: <span class="aqua">column stores dominate</span></h2>
+  <div class="two-col-wide">
+    <div>
+      <pre><code class="language-sql">SELECT DATE_TRUNC('month', order_date),
+       SUM(total_amount),
+       COUNT(*)
+FROM orders
+GROUP BY 1 ORDER BY 1;</code></pre>
+      <table class="result-table">
+        <tr><th>Engine</th><th style="text-align:right">Time</th><th style="text-align:right">vs DuckDB</th></tr>
+        <tr><td><span class="tag tag-aqua">DuckDB</span></td><td class="winner" style="text-align:right">8.8 ms</td><td class="winner" style="text-align:right">1.0×</td></tr>
+        <tr><td><span class="tag tag-purple">Pandas</span></td><td style="text-align:right">28.0 ms</td><td style="text-align:right">3.2×</td></tr>
+        <tr><td><span class="tag tag-magenta">PostgreSQL</span></td><td class="slow" style="text-align:right">100.6 ms</td><td class="slow" style="text-align:right">11.4×</td></tr>
+        <tr><td><span class="tag tag-blue">SQLite</span></td><td class="slow" style="text-align:right">715.8 ms</td><td class="slow" style="text-align:right">81.2×</td></tr>
+      </table>
+    </div>
+    <div style="text-align:center;">
+      <p class="big-number aqua">81×</p>
+      <p style="color: var(--text);">DuckDB scans only the columns it needs.<br>SQLite reads every row.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    Monthly revenue aggregation. DuckDB: 8.8ms. SQLite: 716ms. That's 81 times slower.
+    Why? SQLite reads every row from disk — all columns — even though we only need two.
+    DuckDB reads only order_date and total_amount, vectorized.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 10: Full picture -->
+<!-- ============================================================ -->
+<section>
+  <h2>The full picture</h2>
+  <img class="chart-img tall" src="results/relative_heatmap.png" alt="Relative performance heatmap">
+  <aside class="notes">
+    Here's every benchmark across every engine. Numbers are multiples of the fastest.
+    Notice the pattern: SQLite wins point lookups, DuckDB wins everything else.
+    PostgreSQL is surprisingly slow — that's default config, no tuning.
+    But even tuned Postgres can't match a column store on analytical queries.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 11: The revelation -->
+<!-- ============================================================ -->
+<section>
+  <h2>You might not need a database at all</h2>
+  <div class="two-col">
+    <div>
+      <pre><code class="language-sql">-- DuckDB reading Parquet directly
+-- No database. No ingestion. No ETL.
+
+SELECT DATE_TRUNC('month', order_date),
+       SUM(total_amount)
+FROM read_parquet('orders.parquet')
+GROUP BY 1 ORDER BY 1;</code></pre>
+      <p style="margin-top:1em; color: var(--text);">
+        DuckDB queries Parquet files directly.
+      </p>
+      <p>
+        Only <span class="yellow">2–3× slower</span> than native DuckDB tables.
+        <span class="aqua">Zero ETL.</span>
+      </p>
+    </div>
+    <div style="text-align:center;">
+      <p class="big-number yellow">0</p>
+      <p style="color: var(--text);">data copies needed</p>
+      <p style="font-size:0.8em;">Your Parquet files <em>are</em> the database.</p>
+    </div>
+  </div>
+  <aside class="notes">
+    Here's the revelation. DuckDB can query Parquet files directly — no loading, no ETL.
+    It's only 2-3x slower than its native tables. For most analytical workloads,
+    that's fast enough. Your data lake is already queryable.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 12: Scale -->
+<!-- ============================================================ -->
+<section>
+  <h2>It gets <span class="orange">worse</span> at scale</h2>
+  <img class="chart-img" src="results/scale_speedup.png" alt="DuckDB speedup grows with data size">
+  <p class="fragment" style="text-align:center; color: var(--text);">
+    The gap doesn't stay constant. <span class="orange">It grows with your data.</span>
+  </p>
+  <aside class="notes">
+    This is the chart that should scare you if you're running analytics on a row store.
+    At 10K rows, DuckDB is 3× faster. At 2M rows, it's 121× faster.
+    The gap grows because row stores scale linearly with data size on full scans,
+    while column stores process data in compressed, vectorized batches.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 13: Scale lines -->
+<!-- ============================================================ -->
+<section>
+  <h2>How query time actually scales</h2>
+  <img class="chart-img tall" src="results/scale_lines.png" alt="Query time vs data size">
+  <aside class="notes">
+    Look at the SQLite lines — they curve upward. Classic O(n) full-table scan behavior.
+    DuckDB stays nearly flat. It processes data in compressed column chunks with SIMD.
+    Pandas sits in between — it benefits from vectorized numpy operations but
+    can't match a purpose-built query engine.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 14: Anti-pattern CSV -->
+<!-- ============================================================ -->
+<section>
+  <h2>Anti-pattern: <span class="red">CSV</span> as interchange</h2>
+  <img class="chart-img" src="results/csv_vs_parquet.png" alt="CSV vs Parquet comparison">
+  <div class="fragment" style="text-align:center; margin-top:0.5em;">
+    <table class="result-table" style="width:70%; margin:0 auto;">
+      <tr><th></th><th style="text-align:right">CSV → DuckDB</th><th style="text-align:right">Parquet → DuckDB</th><th style="text-align:right">Speedup</th></tr>
+      <tr><td>orders</td><td style="text-align:right">60 ms</td><td class="winner" style="text-align:right">0.4 ms</td><td class="winner" style="text-align:right">163×</td></tr>
+      <tr><td>events</td><td style="text-align:right">88 ms</td><td class="winner" style="text-align:right">0.5 ms</td><td class="winner" style="text-align:right">191×</td></tr>
+    </table>
+  </div>
+  <aside class="notes">
+    CSV is 3-4× larger on disk. Slower to read. And DuckDB reads Parquet
+    100-190× faster than CSV because Parquet has column metadata, statistics,
+    and binary encoding. CSV is text that must be parsed character by character.
+    If you're still shipping CSV between systems — switch to Parquet. Today.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 15: Anti-pattern copies -->
+<!-- ============================================================ -->
+<section>
+  <h2>Anti-pattern: unnecessary <span class="red">copies</span></h2>
+  <table class="result-table" style="width:80%;">
+    <tr><th>Approach</th><th style="text-align:right">Time</th><th style="text-align:center">Data copies</th></tr>
+    <tr>
+      <td>Parquet → load into pandas → query</td>
+      <td style="text-align:right">65 ms</td>
+      <td style="text-align:center">1</td>
+    </tr>
+    <tr>
+      <td>Parquet → load into DuckDB table → query</td>
+      <td style="text-align:right">83 ms</td>
+      <td style="text-align:center">1</td>
+    </tr>
+    <tr>
+      <td><span class="aqua">Parquet → DuckDB direct query</span></td>
+      <td class="winner" style="text-align:right">36 ms</td>
+      <td class="winner" style="text-align:center">0</td>
+    </tr>
+  </table>
+  <p class="fragment" style="margin-top:1.5em; color: var(--text); font-size: 0.95em;">
+    The fastest approach copies <span class="aqua">zero</span> bytes.<br>
+    <span style="color: var(--muted);">Stop copying data between systems when you can query it in place.</span>
+  </p>
+  <aside class="notes">
+    Every time you copy data — loading it into a DataFrame, importing into another database —
+    you pay a time cost and a memory cost. DuckDB can query Parquet files without
+    materializing the full dataset. The fastest ETL is no ETL.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 16: The mental model -->
+<!-- ============================================================ -->
+<section>
+  <h2>The mental model</h2>
+  <p style="font-size:1.1em; color: var(--text); margin-bottom:1em;">
+    Don't ask <em>"which database?"</em><br>
+    Ask <strong class="accent">"how is the data accessed?"</strong>
+  </p>
+  <div class="framework-grid">
+    <div class="framework-card card-blue">
+      <h4>Transactional / OLTP</h4>
+      <p>Point lookups, single-row inserts, concurrent writes, foreign keys</p>
+      <p style="color: var(--accent); margin-top:0.5em;">→ PostgreSQL, SQLite</p>
+    </div>
+    <div class="framework-card card-aqua">
+      <h4>Analytical / OLAP</h4>
+      <p>Aggregations, GROUP BY, window functions, full scans, ad-hoc queries</p>
+      <p style="color: var(--aqua); margin-top:0.5em;">→ DuckDB, Parquet</p>
+    </div>
+    <div class="framework-card card-orange">
+      <h4>Interchange / Storage</h4>
+      <p>Moving data between systems, cold storage, archival, data lake</p>
+      <p style="color: var(--orange); margin-top:0.5em;">→ Parquet files</p>
+    </div>
+    <div class="framework-card card-purple">
+      <h4>Both OLTP + OLAP?</h4>
+      <p>Split the workload. Write to Postgres, export to Parquet, analyze with DuckDB.</p>
+      <p style="color: #6a4ce2; margin-top:0.5em;">→ Don't force one engine to do both</p>
+    </div>
+  </div>
+  <aside class="notes">
+    Here's the framework. It's not about which tool is best — it's about matching
+    the access pattern to the storage engine. Transactions go to row stores.
+    Analytics go to column stores. Interchange uses Parquet. And if you need both,
+    split the workload instead of forcing one engine to do everything.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 17: What to use when -->
+<!-- ============================================================ -->
+<section>
+  <h2>What to use when</h2>
+  <table class="result-table" style="font-size:0.8em;">
+    <tr><th>Engine</th><th>Best for</th><th>Avoid when</th></tr>
+    <tr>
+      <td><span class="tag tag-magenta">PostgreSQL</span></td>
+      <td>Multi-user OLTP, transactions, concurrent writes, complex schemas</td>
+      <td>Heavy analytical workloads, embedded/edge</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-blue">SQLite</span></td>
+      <td>Embedded apps, single-user, edge, mobile, config storage</td>
+      <td>Concurrent writes, large analytics</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-purple">Parquet</span></td>
+      <td>Data interchange, archival, data lake, cold storage</td>
+      <td>Point lookups, frequent updates</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-aqua">DuckDB</span></td>
+      <td>Embedded analytics, ad-hoc queries, data exploration, local OLAP</td>
+      <td>High-concurrency OLTP, production transactions</td>
+    </tr>
+  </table>
+  <aside class="notes">
+    Quick reference. No engine is universally best. Each is optimized for a different job.
+    The mistake is picking one and forcing everything through it.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 18: Key takeaways -->
+<!-- ============================================================ -->
+<section>
+  <h2>Key takeaways</h2>
+  <ul class="takeaway-list">
+    <li class="fragment">
+      <strong class="white">Row vs column orientation matters more than the specific database.</strong><br>
+      <span style="font-size:0.8em;">SQLite at 1.6ms vs DuckDB at 72ms for point lookups. DuckDB at 9ms vs SQLite at 716ms for aggregation.</span>
+    </li>
+    <li class="fragment">
+      <strong class="white">The performance gap grows with your data.</strong><br>
+      <span style="font-size:0.8em;">3× at 10K rows → 121× at 2M rows. By the time you notice, it's urgent.</span>
+    </li>
+    <li class="fragment">
+      <strong class="white">Parquet files are a database you don't have to manage.</strong><br>
+      <span style="font-size:0.8em;">7× smaller than PostgreSQL. Queryable by DuckDB without ETL.</span>
+    </li>
+    <li class="fragment">
+      <strong class="white">Stop using CSV. Stop copying data unnecessarily.</strong><br>
+      <span style="font-size:0.8em;">DuckDB reads Parquet 163× faster than CSV. The best ETL is no ETL.</span>
+    </li>
+  </ul>
+  <aside class="notes">
+    Four things to remember. Row vs column matters. The gap grows. Parquet is an unmanaged database.
+    And CSV is a tax you can stop paying today.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 19: Try it -->
+<!-- ============================================================ -->
+<section>
+  <h2>Try it yourself</h2>
+  <div class="two-col">
+    <div>
+      <pre><code class="language-bash"># Generate data, ingest, benchmark, visualize
+python run_all.py
+
+# Just the scale test
+python scale_test.py
+
+# Anti-pattern demos
+python anti_patterns.py</code></pre>
+      <p style="margin-top:1em; color: var(--text);">
+        Everything in this talk is <strong class="accent">reproducible</strong>.<br>
+        <span style="color: var(--muted);">Run it on your hardware. Change the dataset size. Add your own queries.</span>
+      </p>
+      <p style="margin-top:0.8em; font-size:0.8em; color: var(--muted);">
+        Built with: Python, NumPy, Pandas, PyArrow, DuckDB, SQLite, PostgreSQL, Matplotlib
+      </p>
+    </div>
+    <div style="text-align:center;">
+      <img src="results/repo_qr.png" alt="QR code to GitHub repo"
+           style="width:220px; height:220px; border-radius:8px; background:#fff; padding:8px;">
+      <p style="margin-top:0.5em; font-size:0.75em; color: var(--accent);">
+        github.com/SOORAJTS2001/pydata-2026
+      </p>
+    </div>
+  </div>
+  <aside class="notes">
+    All the code is available. python run_all.py runs the full pipeline.
+    Change config.py to adjust dataset sizes. Add your own benchmark queries.
+    The whole thing runs on a laptop in about 3 minutes.
+    Scan the QR code or visit the GitHub repo.
+  </aside>
+</section>
+
+<!-- ============================================================ -->
+<!-- SLIDE 20: Closing -->
+<!-- ============================================================ -->
+<section class="center-slide">
+  <h2 style="font-size: 2.2em;">
+    Don't ask<br><span class="orange">"which database?"</span>
+  </h2>
+  <h2 style="font-size: 2.2em; margin-top:0.5em;">
+    Ask<br><span class="aqua">"how is the data used?"</span>
+  </h2>
+  <p style="margin-top: 2.5em; text-align:center; color: var(--muted); font-size:0.9em;">
+    Thank you.
+  </p>
+  <aside class="notes">
+    Thank you. Happy to take questions.
+  </aside>
+</section>
+
+</div>
+</div>
+
+<script src="https://unpkg.com/reveal.js@5/dist/reveal.js"></script>
+<script src="https://unpkg.com/reveal.js@5/plugin/highlight/highlight.js"></script>
+<script src="https://unpkg.com/reveal.js@5/plugin/notes/notes.js"></script>
+<script>
+  Reveal.initialize({
+    hash: true,
+    slideNumber: 'c/t',
+    width: 1280,
+    height: 720,
+    margin: 0.06,
+    minScale: 0.2,
+    maxScale: 1.5,
+    center: false,
+    transition: 'fade',
+    transitionSpeed: 'fast',
+    plugins: [RevealHighlight, RevealNotes],
+  });
+</script>
+</body>
+</html>
